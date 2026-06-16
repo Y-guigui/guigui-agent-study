@@ -9,19 +9,14 @@ load_dotenv()  # 加载 .env 文件中的环境变量
 # ==========================================
 # 1. 核心配置区域（请根据你的 FreeModel 账户信息填写）
 # ==========================================
-# freemodel
-"""
-# API_KEY = os.getenv("MODEL_SCOPE_API_KEY_freemodel", "YOUR_API_KEY")
-# BASE_URL = "https://api.freemodel.dev/v1"  
-# MODEL_ID = "gpt-5.5"  # 👈 可以选择 gpt-4o, claude-3-5-sonnet 等支持的通用模型名称
-# os.environ['TAVILY_API_KEY'] = "YOUR_TAVILY_API_KEY"# 配置 Tavily 搜索密钥（若暂无，代码中已写好降级模拟机制，不会报错）
-"""
 
 # 魔搭访问令牌
-API_KEY = os.getenv("MODEL_SCOPE_API_KEY_mota", "YOUR_API_KEY")
-BASE_URL = "https://api-inference.modelscope.cn/v1"  
-MODEL_ID = "Qwen/Qwen3.5-35B-A3B"  
-os.environ['TAVILY_API_KEY'] = "YOUR_TAVILY_API_KEY"
+API_KEY = os.getenv("API_KEY", "YOUR_API_KEY")
+BASE_URL = os.getenv("BASE_URL", "https://api-inference.modelscope.cn/v1")
+MODEL_ID = os.getenv("MODEL_ID", "Qwen/Qwen3.5-35B-A3B")
+
+# 将 Tavily 密钥注入到系统环境变量，供 tools.py 内部读取
+os.environ['TAVILY_API_KEY'] = os.getenv("TAVILY_API_KEY", "YOUR_TAVILY_API_KEY")
 
 # 初始化我们的大模型客户端
 llm = OpenAICompatibleClient(model=MODEL_ID, api_key=API_KEY, base_url=BASE_URL)
