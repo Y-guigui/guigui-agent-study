@@ -6,7 +6,7 @@ from hello_agents import HelloAgentsLLM
 
 class MyLLM(HelloAgentsLLM):
     """
-    一个自定义的LLM客户端，通过继承增加了对ModelScope的支持。
+    一个自定义的LLM客户端,通过继承增加了对ModelScope的支持。
     """
     def __init__(
         self,
@@ -38,7 +38,31 @@ class MyLLM(HelloAgentsLLM):
             # 使用获取的参数创建OpenAI客户端实例
             self._client = OpenAI(api_key=self.api_key, base_url=self.base_url, timeout=self.timeout)
 
+            # ================= 🚨 扩展：清洗 ModelScope 的流数据 =================
+
+            # 备份原始的 create 方法
+            raw_create = self._client.chat.completions.create
+
+            # 定义一个包装函数，用来过滤掉无效的 chunk
+            def safe_create(*args, **wrapped_kwargs):
+                response = raw_create(*args, **wrapped_kwargs)
+                
+                # 如果是流式传输，进行动态拦截清洗
+                if wrapped_kwargs.get("stream", False) or any(args): 
+                    def chunk_filter_generator():
+                        for chunk in response:
+                            # 过滤：如果 choices 为空，直接跳过，防止父类 think() 报 IndexError
+                            if not hasattr(chunk, 'choices') or len(chunk.choices) == 0:
+                                continue
+                            yield chunk
+                    return chunk_filter_generator()
+                
+                return response
+
+            # 将包装后的方法重新赋值回去
+            self._client.chat.completions.create = safe_create
+            # =====================================================================
+
         else:
             # 如果不是 modelscope, 则完全使用父类的原始逻辑来处理
             super().__init__(model=model, api_key=api_key, base_url=base_url, provider=provider, **kwargs)
-
