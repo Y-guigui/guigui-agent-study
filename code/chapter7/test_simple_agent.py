@@ -1,5 +1,6 @@
 # test_simple_agent.py
 from dotenv import load_dotenv
+from my_llm import MyLLM
 from hello_agents import HelloAgentsLLM, ToolRegistry
 from hello_agents.tools import CalculatorTool
 from my_simple_agent import MySimpleAgent
@@ -8,7 +9,7 @@ from my_simple_agent import MySimpleAgent
 load_dotenv()
 
 # 创建LLM实例
-llm = HelloAgentsLLM()
+llm = MyLLM(provider="modelscope")
 
 # 测试1：基础对话Agent（无工具）
 print("=== 测试1：基础对话 ===")
