@@ -1,0 +1,14 @@
+SimpleAgent：基础对话模式
+单次追加环路：直接把工具调用格式塞进 System Prompt，由大模型自主生成调用标识。
+
+ReActAgent：推理与行动结合
+Thought-Action-Observation 闭环：交替进行“推理”与“行动”，步步为营。
+
+ReflectionAgent：自我反思与迭代优化
+自我反思（Generator-Reflector 对抗）：自己生成结果，自己（或另一个角色）找茬并修正。
+
+PlanAndSolveAgent：分解规划与逐步执行
+先规划，后执行：先将宏观任务拆解为单步子任务，再逐个击破。
+
+FunctionCallAgent	
+原生 API 驱动：利用大模型底层自带的 tools/function_call 参数输出结构化 JSON。
